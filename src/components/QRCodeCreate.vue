@@ -82,6 +82,7 @@ import JSZip from 'jszip'
 import TextExportModal from '@/components/TextExportModal.vue'
 import {
   buildMatrix,
+  PREVIEW_QR_SIZE as PREVIEW_QRCODE_DIM_UNIT,
   type CornerDotType,
   type CornerSquareType,
   type DotType,
@@ -748,8 +749,6 @@ const isExportButtonDisabled = computed(() => {
   return dataStringsFromCsv.value.length === 0
 })
 
-const PREVIEW_QRCODE_DIM_UNIT = 200
-
 /**
  * Calculates the dimensions for QR code export
  * When frame is enabled (showFrame = true), dimensions are calculated from the actual rendered element
@@ -770,8 +769,7 @@ function getExportDimensions() {
     }
   }
 
-  // Calculate the scale factor based on the preview size
-  const scaleFactor = width.value / PREVIEW_QRCODE_DIM_UNIT
+  const scaleFactor = Math.min(width.value, height.value) / PREVIEW_QRCODE_DIM_UNIT
 
   const elWidth = el.offsetWidth
   const elHeight = el.offsetHeight
@@ -850,6 +848,7 @@ function buildSvgExportInput() {
       : null,
     outerBackground: styleBackground.value,
     borderRadius: exportBorderRadius.value,
+    qrBorderRadius: styledBorderRadiusFormatted.value,
     // SVG natural size: the QR's intrinsic dimensions. Frame chrome is added
     // by the lib's renderFramed primitive on top of this.
     size: { width: width.value, height: height.value }
